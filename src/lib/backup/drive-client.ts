@@ -3,7 +3,10 @@ import type { DriveBackupConfig } from "@/lib/backup/config";
 
 const DRIVE_SCOPE = "https://www.googleapis.com/auth/drive";
 const TOKEN_URL = "https://oauth2.googleapis.com/token";
+/** Метаданные / list / download / delete. */
 const DRIVE_FILES = "https://www.googleapis.com/drive/v3/files";
+/** Upload только через /upload/… — иначе Drive парсит multipart как JSON и падает. */
+const DRIVE_UPLOAD = "https://www.googleapis.com/upload/drive/v3/files";
 
 type ServiceAccount = {
   client_email: string;
@@ -110,14 +113,17 @@ export async function driveUploadFile(
   );
   const closing = Buffer.from(`\r\n--${boundary}--`, "utf8");
   const body = Buffer.concat([preamble, Buffer.from(bytes), closing]);
-  const response = await fetch(`${DRIVE_FILES}?uploadType=multipart&fields=id,name,size,modifiedTime`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": `multipart/related; boundary=${boundary}`,
+  const response = await fetch(
+    `${DRIVE_UPLOAD}?uploadType=multipart&fields=id,name,size,modifiedTime&supportsAllDrives=true`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        "Content-Type": `multipart/related; boundary=${boundary}`,
+      },
+      body,
     },
-    body,
-  });
+  );
   const data = (await response.json()) as {
     id?: string;
     name?: string;

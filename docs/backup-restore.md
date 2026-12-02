@@ -22,15 +22,17 @@ Daily / on-demand dump общего ledger в папку **Google Drive акка
 
 Для серверного бэкапа: **Google Cloud service account** + папка Drive, **расшаренная** на email SA. Scope: `https://www.googleapis.com/auth/drive`.
 
+**Важно (квота SA):** у service account `storageQuota.limit = 0`. Upload в обычную папку My Drive (даже shared Editor) → `403 Service Accounts do not have storage quota`. Нужна папка внутри **Shared drive** (Google Workspace Team Drive), куда SA добавлен как **Content manager** / Manager. Альтернативы: domain-wide delegation (`sub` = ledvision2026) или OAuth refresh token пользователя — в текущем коде не подключены.
+
 ## Evgeny: клики в Google (без секретов в чат)
 
 1. Войти в Google под **ledvision2026** (LED Vision), не под личным аккаунтом, если они разные.
 2. [Google Cloud Console](https://console.cloud.google.com/) → проект LED Vision (или создать) → **IAM & Admin → Service Accounts** → Create service account → Create key → **JSON**.  
    Файл JSON храните в менеджере паролей / Render Environment / Cursor Secrets — **не** в чат и не в git.
-3. Google Drive (тот же аккаунт) → создать папку например `LED Warehouse / Backups`.
-4. На папке: **Share** → вставить `client_email` из JSON (вид `…@….iam.gserviceaccount.com`) → роль **Editor** → Send/Share.  
-   Без этого шага API получит 403 даже с верным JSON.
-5. Открыть папку → скопировать **folder id** из URL: `https://drive.google.com/drive/folders/<FOLDER_ID>`.
+3. Google Drive → **Shared drives** → создать (или открыть) Shared drive для LED Vision → внутри папка например `LED Warehouse / Backups`.  
+   Добавить SA (`client_email` из JSON) в участники Shared drive с ролью **Content manager**.  
+   Папка только в My Drive **не подойдёт** для SA upload (см. квоту выше).
+4. Открыть папку → скопировать **folder id** из URL: `https://drive.google.com/drive/folders/<FOLDER_ID>`.
 
 Имена env (значения не сюда):
 
